@@ -5,6 +5,7 @@
 window.RWS_CONFIG = {
   supabaseUrl: "https://egypirgofdcfxzuccooo.supabase.co",
   supabaseAnonKey: "sb_publishable_TbR1bBAj1TcFuO-xN3mvbw_IQZbdCno",
+  adminEmail: "sumithomagain.12@gmail.com",
   // Optional: replace with your own photograph URL after uploading it.
   featuredImage: "",
   // Optional: paste your YouTube video URL when you have one.

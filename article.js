@@ -1,14 +1,6 @@
 
 const cfg = window.RWS_CONFIG || {};
 
-const ready = Boolean(
-  cfg.supabaseUrl &&
-  cfg.supabaseAnonKey &&
-  !cfg.supabaseUrl.includes("YOUR_") &&
-  !cfg.supabaseAnonKey.includes("YOUR_") &&
-  window.supabase
-);
-
 const loading = document.getElementById("article-loading");
 const content = document.getElementById("article-content");
 
@@ -33,63 +25,73 @@ function formatDate(date) {
 }
 
 async function loadArticle() {
-  if (!ready) {
-    showError("The website database is not configured yet.");
-    return;
-  }
+  try {
+    if (
+      !cfg.supabaseUrl ||
+      !cfg.supabaseAnonKey ||
+      !window.supabase
+    ) {
+      throw new Error(
+        "Supabase configuration is missing. Check assets/js/config.js."
+      );
+    }
 
-  const params = new URLSearchParams(window.location.search);
-  const id = params.get("id");
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
 
-  if (!id) {
-    showError("No article was selected. Please return to the Ride Journal.");
-    return;
-  }
+    if (!id) {
+      throw new Error("No article ID found in the URL.");
+    }
 
-  const db = window.supabase.createClient(
-    cfg.supabaseUrl,
-    cfg.supabaseAnonKey
-  );
+    const db = window.supabase.createClient(
+      cfg.supabaseUrl,
+      cfg.supabaseAnonKey
+    );
 
-  const { data: post, error } = await db
-    .from("posts")
-    .select("id,title,body,ride_date,location,image_url,created_at")
-    .eq("id", id)
-    .eq("published", true)
-    .maybeSingle();
+    const { data: post, error } = await db
+      .from("posts")
+      .select("id,title,body,ride_date,location,image_url,created_at")
+      .eq("id", id)
+      .eq("published", true)
+      .maybeSingle();
 
-  if (error) {
-    showError("Unable to load this story. Please try again later.");
-    return;
-  }
+    if (error) throw error;
 
-  if (!post) {
-    showError("This story does not exist or is no longer published.");
-    return;
-  }
+    if (!post) {
+      throw new Error(
+        "Article not found or it has not been published."
+      );
+    }
 
-  document.getElementById("article-title").textContent = post.title;
+    document.getElementById("article-title").textContent = post.title;
 
-  document.getElementById("article-meta").textContent =
-    [
+    document.getElementById("article-meta").textContent = [
       formatDate(post.ride_date),
       post.location || ""
     ].filter(Boolean).join(" • ");
 
-  document.getElementById("article-body").textContent = post.body || "";
+    document.getElementById("article-body").textContent =
+      post.body || "";
 
-  const image = document.getElementById("article-image");
+    const image = document.getElementById("article-image");
 
-  if (post.image_url) {
-    image.src = post.image_url;
-    image.alt = post.title;
-    image.hidden = false;
+    if (post.image_url) {
+      image.src = post.image_url;
+      image.alt = post.title;
+      image.hidden = false;
+    } else {
+      image.hidden = true;
+    }
+
+    document.title = post.title + " | Ride With Sumit";
+
+    loading.hidden = true;
+    content.hidden = false;
+
+  } catch (error) {
+    console.error("Article loading error:", error);
+    showError(error.message || "Unable to load this article.");
   }
-
-  document.title = post.title + " | Ride With Sumit";
-
-  loading.hidden = true;
-  content.hidden = false;
 }
 
 loadArticle();

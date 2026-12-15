@@ -69,14 +69,72 @@ function escapeHtml(value="") {
 function excerpt(value, max=180) { const s=String(value||""); return s.length>max?s.slice(0,max).trim()+"…":s; }
 function formatDate(date) { if(!date) return "RIDE JOURNAL"; const d=new Date(date+"T00:00:00"); return isNaN(d)?date:d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}); }
 
+
 async function loadPublicPosts() {
-  if (!db) { $("journal-grid").innerHTML = '<div class="empty-posts"><span>✳</span><h3>Your first ride story belongs here.</h3><p>Published stories will appear here once the owner dashboard is connected.</p></div>'; return; }
-  const {data,error}=await db.from("posts").select("id,title,body,ride_date,location,image_url,created_at").eq("published",true).order("created_at",{ascending:false});
-  if(error){$("journal-grid").innerHTML='<div class="empty-posts"><h3>Stories are taking a short break.</h3><p>Please check the Supabase setup and try again.</p></div>';return;}
-  if(!data.length){$("journal-grid").innerHTML='<div class="empty-posts"><span>✳</span><h3>Your first ride story belongs here.</h3><p>Sign in to the owner dashboard to publish your first blog post.</p></div>';return;}
-  $("journal-grid").innerHTML=data.map(p=>`<article class="post-card">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy">`:''}<div class="post-card-content"><div class="post-meta">${escapeHtml(formatDate(p.ride_date))}${p.location?' • '+escapeHtml(p.location):''}</div><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(excerpt(p.body))}</p><a class="post-read" href="#post-${encodeURIComponent(p.id)}" data-post="${escapeHtml(p.id)}">Read story ↓</a><div class="full-story" id="post-${escapeHtml(p.id)}" hidden><p>${escapeHtml(p.body)}</p></div></div></article>`).join("");
-  $("journal-grid").querySelectorAll("[data-post]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const block=$(decodeURIComponent(a.dataset.post));block.hidden=!block.hidden;a.textContent=block.hidden?"Read story ↓":"Close story ↑";}));
+  const grid = $("journal-grid");
+
+  if (!db) {
+    grid.innerHTML = `
+      <div class="empty-posts">
+        <span>✳</span>
+        <h3>Your first ride story belongs here.</h3>
+        <p>Published stories will appear here once the owner dashboard is connected.</p>
+      </div>`;
+    return;
+  }
+
+  const { data, error } = await db
+    .from("posts")
+    .select("id,title,body,ride_date,location,image_url,created_at")
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    grid.innerHTML = `
+      <div class="empty-posts">
+        <h3>Stories are taking a short break.</h3>
+        <p>Please check the Supabase setup and try again.</p>
+      </div>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-posts">
+        <span>✳</span>
+        <h3>Your first story belongs here.</h3>
+        <p>Sign in to the owner dashboard to publish your first blog post.</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = data.map(post => `
+    <article class="post-card">
+      ${post.image_url
+        ? `<img src="${escapeHtml(post.image_url)}"
+                alt="${escapeHtml(post.title)}"
+                loading="lazy">`
+        : ''
+      }
+      <div class="post-card-content">
+        <div class="post-meta">
+          ${escapeHtml(formatDate(post.ride_date))}
+          ${post.location ? ' • ' + escapeHtml(post.location) : ''}
+        </div>
+
+        <h3>${escapeHtml(post.title)}</h3>
+
+        <p>${escapeHtml(excerpt(post.body, 180))}</p>
+
+        <a class="post-read"
+           href="article.html?id=${encodeURIComponent(post.id)}">
+          Read full story →
+        </a>
+      </div>
+    </article>
+  `).join("");
 }
+
 async function loadAdminPosts() {
   const box=$("admin-post-list");
   const {data,error}=await db.from("posts").select("id,title,ride_date,image_url,published").order("created_at",{ascending:false});

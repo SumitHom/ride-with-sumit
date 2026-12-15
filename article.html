@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101511">
+  <title>Ride Story | Ride With Sumit</title>
+
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+    .article-page {
+      max-width: 850px;
+      margin: 100px auto;
+      padding: 30px 24px;
+    }
+
+    .article-back {
+      display: inline-block;
+      margin-bottom: 35px;
+      color: #b7c7b9;
+      text-decoration: none;
+    }
+
+    .article-meta {
+      color: #a6b3a8;
+      margin: 18px 0;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .article-title {
+      font-size: clamp(36px, 7vw, 65px);
+      line-height: 1.1;
+      margin: 15px 0 25px;
+    }
+
+    .article-cover {
+      width: 100%;
+      max-height: 500px;
+      object-fit: cover;
+      border-radius: 5px;
+      margin: 20px 0 35px;
+    }
+
+    .article-body {
+      font-size: 17px;
+      line-height: 1.9;
+      color: #d0d6d0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .article-status {
+      padding: 35px 0;
+      color: #b7c7b9;
+    }
+
+    .article-footer {
+      margin-top: 55px;
+      padding-top: 25px;
+      border-top: 1px solid #344039;
+      color: #a6b3a8;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">R<span>W</span>S</span>
+      <span class="brand-name">RIDE WITH <b>SUMIT</b></span>
+    </a>
+  </header>
+
+  <main class="article-page">
+    <a class="article-back" href="index.html#journal">
+      ← Back to Ride Journal
+    </a>
+
+    <div id="article-loading" class="article-status">
+      Loading your story...
+    </div>
+
+    <article id="article-content" hidden>
+      <div class="section-kicker">RIDE WITH SUMIT / JOURNAL</div>
+
+      <h1 class="article-title" id="article-title"></h1>
+
+      <div class="article-meta" id="article-meta"></div>
+
+      <img id="article-image"
+           class="article-cover"
+           alt=""
+           hidden>
+
+      <div class="article-body" id="article-body"></div>
+
+      <div class="article-footer">
+        <p>Thank you for being part of the journey.</p>
+        <a class="article-back" href="index.html#journal">
+          ← Back to Ride Journal
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/article.js"></script>
+
+</body>
+</html>
